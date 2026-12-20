@@ -1,0 +1,39 @@
+name: Unpack
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          rm -rf /tmp/extract && mkdir -p /tmp/extract
+          unzip -o skybound-rings.zip -d /tmp/extract
+          src=/tmp/extract
+          if [ ! -f "$src/main.ts" ]; then
+            inner=$(find "$src" -mindepth 2 -maxdepth 2 -name main.ts -print -quit)
+            if [ -n "$inner" ]; then src=$(dirname "$inner"); fi
+          fi
+          echo "Source: $src"
+          find "$src" -type f | sort
+          cp -a "$src"/. .
+          rm -f skybound-rings.zip
+          rm -rf __MACOSX
+          find . -path ./.git -prune -o -name .DS_Store -print -delete
+          rm -f .github/workflows/unpack.yml
+          rmdir .github/workflows .github 2>/dev/null || true
+          test -f main.ts
+          test -f vendor/makefun-game.ts
+          test -f game/index.html
+          test -f README.md
+          test -f LICENSE
+          test -f serve.ts
+          test "$(find screenshots -type f | wc -l)" -eq 4
+          git config user.name "enl784819-commits"
+          git config user.email "enl784819-commits@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Add Skybound Rings game files"
+          git push
