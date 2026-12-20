@@ -16,12 +16,10 @@ jobs:
             inner=$(find "$src" -mindepth 2 -maxdepth 2 -name main.ts -print -quit)
             if [ -n "$inner" ]; then src=$(dirname "$inner"); fi
           fi
-          echo "Source: $src"
           find "$src" -type f | sort
           cp -a "$src"/. .
           rm -f skybound-rings.zip
           rm -rf __MACOSX
-          find . -path ./.git -prune -o -name .DS_Store -print -delete
           rm -f .github/workflows/unpack.yml
           rmdir .github/workflows .github 2>/dev/null || true
           test -f main.ts
